@@ -25,6 +25,24 @@ function formatDate(value) {
   });
 }
 
+// Read a JSON response body without throwing if it isn't JSON
+// (e.g. a platform error page), so the caller can still show a useful message.
+async function readJson(response) {
+  try {
+    return await response.json();
+  } catch {
+    return {};
+  }
+}
+
+// The server's own error message if it sent one, otherwise a fallback with the status code.
+function errorText(data, response, fallback) {
+  if (data && typeof data.error === "string" && data.error.trim()) {
+    return data.error;
+  }
+  return `${fallback} (server responded ${response.status}).`;
+}
+
 function truncate(text) {
   if (!text) {
     return "";
@@ -84,18 +102,29 @@ export default function HomePage() {
     setSubmitting(true);
     setMessage(null);
 
+    let response;
     try {
-      const response = await fetch("/api/requests", {
+      response = await fetch("/api/requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-      const data = await response.json();
+    } catch (error) {
+      setMessage({
+        kind: "error",
+        text: "Could not reach the server. Please try again.",
+      });
+      setSubmitting(false);
+      return;
+    }
+
+    try {
+      const data = await readJson(response);
 
       if (!response.ok) {
         setMessage({
           kind: "error",
-          text: data.error || "Something went wrong. Please try again.",
+          text: errorText(data, response, "The request could not be saved"),
         });
         return;
       }
@@ -106,7 +135,7 @@ export default function HomePage() {
     } catch (error) {
       setMessage({
         kind: "error",
-        text: "Could not reach the server. Please try again.",
+        text: "Something went wrong after submitting. Please refresh to check whether it saved.",
       });
     } finally {
       setSubmitting(false);
@@ -124,8 +153,8 @@ export default function HomePage() {
       });
 
       if (!response.ok) {
-        const data = await response.json();
-        setTableError(data.error || "Could not update that status.");
+        const data = await readJson(response);
+        setTableError(errorText(data, response, "Could not update that status"));
       }
     } catch (error) {
       setTableError("Could not reach the server. Please try again.");
