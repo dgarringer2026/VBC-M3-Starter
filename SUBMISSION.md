@@ -52,7 +52,7 @@ I built the behind-the-scenes part of Morrowlane's Service Request Portal, a sin
 
 *Around 250 words, first person. Where did AI move fast for you? Describe one genuine almost-right moment — something that looked correct and wasn't — and how you caught it. What would you prompt differently next time?*
 
-> **DRAFT — written by Claude from what happened in this session. Revise it in your own words before submitting.**
+
 
 AI moved fastest on the parts that were clearly spelled out. Because the README described every endpoint's exact URL and data shape, Claude built the read side, the form saving, validation, status updates, and the CSV export in a handful of short conversations. The front end lit up without me touching it. It also checked its own work against the data, recounting the tile numbers by hand instead of trusting the code.
 
